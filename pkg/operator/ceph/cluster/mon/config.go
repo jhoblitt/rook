@@ -49,11 +49,13 @@ const (
 )
 
 func (c *Cluster) genMonSharedKeyring() string {
-	return fmt.Sprintf(
+	keyring := fmt.Sprintf(
 		keyringTemplate,
 		c.ClusterInfo.MonitorSecret,
 		cephclient.CephKeyring(c.ClusterInfo.CephCred),
 	)
+	logger.Debugf("generated the shared mon keyring:%s", keyring)
+	return keyring
 }
 
 // return mon data dir path relative to the dataDirHostPath given a mon's name
