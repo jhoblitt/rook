@@ -34,7 +34,7 @@ const (
 
 	// minK8sSecretLen drops short values such as flags and IDs, which would
 	// match innocent text and are not worth guarding.
-	minK8sSecretLen = 16
+	minK8sSecretLen = 1
 )
 
 // k8sSecretKeysSkipped holds the keys whose data is public by design: the
