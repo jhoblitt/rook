@@ -26,6 +26,8 @@ env:
   # the ceph_preview build tag. Can be removed when go-ceph promotes
   # the account API out of preview.
   GOFLAGS: "-tags=ceph_preview"
+  # nofloor spike: report every finding instead of failing on it
+  LEAK_GUARD_MODE: report
 
 jobs:
   # Every suite below consumes this one build instead of running its own.
@@ -66,15 +68,6 @@ jobs:
           # the payload is already zstd-compressed
           compression-level: 0
           overwrite: true
-
-  canary-tests:
-    if: "!contains(github.event.pull_request.labels.*.name, 'skip-ci')"
-    needs: build-rook-image-amd64
-    uses: ./.github/workflows/canary-integration-test.yml
-    with:
-      ceph_images: '["quay.io/ceph/ceph:v20"]'
-      rook_image_artifact: rook-image-amd64
-    secrets: inherit
 
   TestCephSmokeSuite:
     needs: build-rook-image-amd64

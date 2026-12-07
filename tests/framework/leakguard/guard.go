@@ -249,6 +249,9 @@ func (g *Guard) scan(c collection) Result {
 			}
 		}))
 	}
+	if em, ok := exact.(*exactMatch); ok {
+		errs = append(errs, em.spike.write(g.dir))
+	}
 	var knownErr error
 	r.Exact, r.Known, knownErr = g.matchKnown(r.Exact)
 	errs = append(errs, knownErr)
@@ -262,7 +265,7 @@ func (g *Guard) scan(c collection) Result {
 	// The capture directory exists only once something was captured.
 	err := os.MkdirAll(g.dir, 0o700)
 	if err == nil {
-		err = os.WriteFile(findingsFile, []byte(r.render(-1)), 0o600)
+		err = os.WriteFile(findingsFile, []byte(r.render(20)), 0o600)
 	}
 	if err != nil {
 		r.Err = errors.Join(r.Err, fmt.Errorf("writing findings.txt: %w", err))

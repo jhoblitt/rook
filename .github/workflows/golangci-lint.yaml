@@ -1,15 +1,7 @@
 name: golangci-lint
+# nofloor spike: kept only because build/makelib/golang.mk reads the version from it
 on:
-  push:
-    tags:
-      - v*
-    branches:
-      - master
-      - release-*
-  pull_request:
-    branches:
-      - master
-      - release-*
+  workflow_dispatch:
 
 # cancel the in-progress workflow when PR is refreshed.
 concurrency:

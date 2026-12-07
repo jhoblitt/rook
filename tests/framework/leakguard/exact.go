@@ -35,19 +35,21 @@ import (
 
 // minSecretLen is the shortest value worth searching for; shorter ones match
 // unrelated text too often to mean a leak.
-const minSecretLen = 8
+const minSecretLen = 1
 
 // minLineFormLen is the shortest line of a multi-line value searched for on
 // its own.
-const minLineFormLen = 16
+const minLineFormLen = 1
 
 type exactSecret struct {
 	what  string
+	value string
 	forms [][]byte
 }
 
 type exactMatch struct {
 	secrets []exactSecret
+	spike   *spikeCollector
 }
 
 // NewExactMatch returns a detector that reports each line containing one of a
@@ -69,8 +71,9 @@ func NewExactMatch(secrets []Secret) Detector {
 		if len(s.Value) < minSecretLen {
 			continue
 		}
-		d.secrets = append(d.secrets, exactSecret{what: s.Source + "/" + s.Name, forms: exactForms(s.Value)})
+		d.secrets = append(d.secrets, exactSecret{what: s.Source + "/" + s.Name, value: s.Value, forms: exactForms(s.Value)})
 	}
+	d.spike = newSpikeCollector(d.secrets)
 	return d
 }
 
@@ -170,6 +173,7 @@ func (d *exactMatch) scanLine(line []byte, loc Location) []Finding {
 	for _, s := range d.secrets {
 		for _, form := range s.forms {
 			if bytes.Contains(line, form) {
+				d.spike.record(s, form, line, loc)
 				findings = append(findings, Finding{Detector: d.Name(), What: s.what, Location: loc})
 				break
 			}
